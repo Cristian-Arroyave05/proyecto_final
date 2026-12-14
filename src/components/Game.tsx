@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { GameAudio } from "@/game/audio";
 import { readRecords, readSettings, saveRecord, saveSettings } from "@/game/storage";
-import type { Bullet, Drop, Enemy, GameRecord, GameSettings, GameStatus, HudState, Particle } from "@/game/types";
+import type { Bullet, Drop, Enemy, GameRecord, GameSettings, GameState, HudState, Particle } from "@/game/types";
 import { bossHp } from "@/game/progression";
 import { createEnemy } from "@/game/enemyFactory";
 import { circlesIntersect, isBossWeakSpot } from "@/game/collisionController";
 import { createPlayerBullets, moveBullets } from "@/game/bulletController";
+import { GameManager } from "@/game/gameManager";
 
 const W = 720;
 const H = 900;
@@ -28,7 +29,7 @@ export default function Game() {
   const keysRef = useRef(new Set<string>());
   const mouseRef = useRef({ x: W / 2, y: H / 2, down: false });
   const audioRef = useRef<GameAudio | null>(null);
-  const startRef = useRef<() => void>(() => {});
+  const startRef = useRef<() => void>(() => {});\n  const spawnLevelRef = useRef<() => void>(() => {});
   const [hud, setHud] = useState<HudState>(initialHud);
   const [panel, setPanel] = useState<Panel>("menu");
   const [records, setRecords] = useState<GameRecord[]>([]);
@@ -56,12 +57,8 @@ export default function Game() {
   const startGame = useCallback(() => {
     const g = runtimeRef.current;
     if (!g) return;
-    Object.assign(g, {
-      state: "playing", level: 1, score: 0, lives: 3, bombs: 3, weapon: 1,
-      px: W / 2, py: H - 90, fireCd: 0, inv: 100, bombFlash: 0, timer: 0,
-      bullets: [], eBullets: [], enemies: [], drops: [], parts: [], kills: 0,
-      startedAt: Date.now(), elapsed: 0, finishSaved: false,
-    });
+    GameManager.startNewGame(g);
+    spawnLevelRef.current();
     keysRef.current.clear();
     mouseRef.current.down = false;
     setPanel("menu");
@@ -553,4 +550,4 @@ export default function Game() {
       </div>
     </main>
   );
-}
+}\n    spawnLevelRef.current = spawnLevel;
