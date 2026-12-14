@@ -8,3 +8,10 @@ export type Enemy = { x: number; y: number; hx: number; hy: number; hp: number; 
 export type Drop = { x: number; y: number; type: PowerUpType };
 export type Particle = { x: number; y: number; vx: number; vy: number; life: number; color: string };
 export type GameSettings = { sound: boolean; music: boolean; touchControls: boolean };
+
+export type GameState = {
+  state: GameStatus; level: number; score: number; lives: number; bombs: number; weapon: number;
+  px: number; py: number; fireCd: number; inv: number; bombFlash: number; timer: number;
+  bullets: Bullet[]; eBullets: Bullet[]; enemies: Enemy[]; drops: Drop[]; parts: Particle[];
+  kills: number; startedAt: number; elapsed: number; finishSaved: boolean;
+};
