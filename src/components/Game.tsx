@@ -2,17 +2,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { GameAudio } from "@/game/audio";
 import { readRecords, readSettings, saveRecord, saveSettings } from "@/game/storage";
 import type { Bullet, Drop, Enemy, GameRecord, GameSettings, GameStatus, HudState, Particle } from "@/game/types";
+import { bossHp, enemyHp } from "@/game/progression";
 
 const W = 720;
 const H = 900;
 const STORAGE_LABEL = "GALACTIC ACE";
-
-export function enemyHp(level: number) {
-  return level <= 15 ? 1 : 1 + Math.floor((level - 15) / 5) + 1;
-}
-export function bossHp(level: number) {
-  return 600 + (level / 10 - 1) * 300;
-}
 
 type Panel = "menu" | "instructions" | "settings" | "records";
 type Runtime = {
@@ -436,10 +430,6 @@ export default function Game() {
     else if (g.state === "paused") g.state = "playing";
     setHud((current) => ({ ...current, state: g.state }));
   };
-  const activateBomb = () => {
-    if (hud.state !== "playing") return;
-    window.dispatchEvent(new KeyboardEvent("keydown", { key: " ", bubbles: true }));
-  };
   const bestScore = records[0]?.score ?? 0;
   const durationLabel = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 
@@ -573,7 +563,6 @@ export default function Game() {
         <span>MEJOR PUNTUACIÓN: <b className="text-yellow-200">{bestScore.toLocaleString("es-CO")}</b></span>
         <span>WASD / FLECHAS · CLIC + APUNTAR · ESPACIO = BOMBA</span>
       </div>
-      <button className="sr-only" onClick={activateBomb}>Usar bomba</button>
     </main>
   );
 }
