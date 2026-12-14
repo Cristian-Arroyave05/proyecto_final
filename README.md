@@ -31,7 +31,7 @@ src/
     types.ts                Tipos del dominio y estado del HUD\n    gameManager.ts          Ciclo de vida, estado inicial y pausa
     progression.ts          Reglas de vida y dificultad por nivel
     enemyFactory.ts         Creación de enemigos según arquetipo
-    bulletController.ts     Creación y actualización de proyectiles
+    bulletController.ts     Creación y actualización de proyectiles\n    bossController.ts       Movimiento, fases y ataques de jefes
     collisionController.ts Detección geométrica y puntos débiles
     audio.ts                Efectos y música con Web Audio API
     storage.ts              Persistencia de récords y preferencias
