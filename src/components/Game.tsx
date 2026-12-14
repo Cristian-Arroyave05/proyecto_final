@@ -79,7 +79,7 @@ export default function Game() {
       const level = g.level;
       if (level % 10 === 0) {
         const hp = bossHp(level);
-        g.enemies.push({ x: W / 2, y: -100, hx: W / 2, hy: 165, hp, maxHp: hp, kind: level / 10, diving: false, t: 0, boss: true, r: 76, fireCd: 55 });
+        g.enemies.push({ x: W / 2, y: -100, hx: W / 2, hy: 165, hp, maxHp: hp, kind: level / 10, diving: false, t: 0, boss: true, r: 76, fireCd: 55, speed: 1, damage: 1, scoreValue: 5000 * (level / 10) });
         const count = Math.min(4 + level / 10, 9);
         for (let i = 0; i < count; i++) {
           const x = 65 + i * ((W - 130) / Math.max(1, count - 1));
@@ -242,9 +242,9 @@ export default function Game() {
           enemy.y += (enemy.hy - enemy.y) * 0.05;
           if (Math.random() < diveChance * (enemy.kind === 1 ? 1.5 : 1) && enemy.y > 50) enemy.diving = true;
         } else {
-          enemy.y += (enemy.kind === 1 ? 3.4 : 2.4) * enemySpeed;
+          enemy.y += (enemy.kind === 1 ? 3.4 : 2.4) * enemySpeed * enemy.speed;
           const chase = enemy.kind === 2 ? 0.09 : 0.05;
-          enemy.x += Math.sign(g.px - enemy.x) * Math.min((enemy.kind === 2 ? 3 : 2) * enemySpeed, Math.abs(g.px - enemy.x) * chase) + Math.sin(enemy.t / 12) * (enemy.kind === 1 ? 3 : 1.6);
+          enemy.x += Math.sign(g.px - enemy.x) * Math.min((enemy.kind === 2 ? 3 : 2) * enemySpeed * enemy.speed, Math.abs(g.px - enemy.x) * chase) + Math.sin(enemy.t / 12) * (enemy.kind === 1 ? 3 : 1.6);
           if (enemy.y > H + 30) { enemy.y = -30; enemy.diving = false; }
         }
         if (--enemy.fireCd <= 0) {
@@ -274,13 +274,13 @@ export default function Game() {
         g.kills++;
         if (enemy.boss) {
           burst(enemy.x, enemy.y, 150, "#ff5ef0");
-          g.score += 5000 * enemy.kind;
+          g.score += enemy.scoreValue;
           g.drops.push({ x: enemy.x - 42, y: enemy.y, type: "weapon" }, { x: enemy.x, y: enemy.y, type: "bomb" }, { x: enemy.x + 42, y: enemy.y, type: "bomb" }, { x: enemy.x, y: enemy.y - 30, type: "life" });
           g.weapon = 5; g.bombs = Math.min(9, g.bombs + 3);
           audioRef.current?.explosion();
         } else {
           burst(enemy.x, enemy.y, 16, ["#7cff6b", "#ffe14d", "#ff6b6b"][enemy.kind] ?? "#fff");
-          g.score += (enemy.kind === 2 ? 180 : enemy.kind === 1 ? 140 : 100) * (enemy.diving ? 2 : 1) * (1 + Math.floor(level / 10));
+          g.score += enemy.scoreValue * (enemy.diving ? 2 : 1) * (1 + Math.floor(level / 10));
           audioRef.current?.explosion();
           const chance = Math.random();
           if (chance < 0.045) g.drops.push({ x: enemy.x, y: enemy.y, type: "weapon" });
