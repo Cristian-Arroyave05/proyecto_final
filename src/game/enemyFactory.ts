@@ -7,6 +7,6 @@ export function createEnemy(hx: number, hy: number, level: number, row = 0): Ene
   return {
     x: hx, y: -40 - Math.random() * 220, hx, hy, hp, maxHp: hp,
     kind, diving: false, t: Math.random() * 100, boss: false, r: kind === 2 ? 19 : 15,
-    fireCd: 90 + Math.random() * 190,
+    fireCd: 90 + Math.random() * 190, speed: kind === 1 ? 1.35 : kind === 2 ? 0.9 : 1, damage: 1, scoreValue: kind === 2 ? 180 : kind === 1 ? 140 : 100,
   };
 }
