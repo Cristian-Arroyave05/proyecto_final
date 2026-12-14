@@ -28,7 +28,7 @@ Shooter espacial 2D tipo arcade desarrollado con React, TypeScript y Canvas. El 
 src/
   components/Game.tsx       Coordinación de partida, render Canvas, HUD y eventos
   game/
-    types.ts                Tipos del dominio y estado del HUD
+    types.ts                Tipos del dominio y estado del HUD\n    gameManager.ts          Ciclo de vida, estado inicial y pausa
     progression.ts          Reglas de vida y dificultad por nivel
     enemyFactory.ts         Creación de enemigos según arquetipo
     bulletController.ts     Creación y actualización de proyectiles
