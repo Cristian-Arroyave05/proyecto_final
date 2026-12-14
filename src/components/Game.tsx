@@ -96,6 +96,7 @@ export default function Game() {
         }
       }
     };
+    spawnLevelRef.current = spawnLevel;
 
     const burst = (x: number, y: number, count: number, color: string) => {
       for (let i = 0; i < count; i++) {
@@ -525,4 +526,3 @@ export default function Game() {
     </main>
   );
 }
-    spawnLevelRef.current = spawnLevel;
