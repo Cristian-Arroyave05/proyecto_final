@@ -35,7 +35,7 @@ export default function Game() {
     const stored = readSettings();
     setSettings(stored);
     const audio = new GameAudio();
-    audio.configure(stored.sound, stored.music);
+    audio.configure(stored.sound, false);
     audioRef.current = audio;
     return () => { audio.dispose(); audioRef.current = null; };
   }, []);
