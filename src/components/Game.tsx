@@ -4,9 +4,10 @@ import { readRecords, readSettings, saveRecord, saveSettings } from "@/game/stor
 import type { Bullet, Drop, Enemy, GameRecord, GameSettings, GameState, HudState, Particle } from "@/game/types";
 import { createEnemy } from "@/game/enemyFactory";
 import { circlesIntersect, isBossWeakSpot } from "@/game/collisionController";
-import { createPlayerBullets, moveBullets } from "@/game/bulletController";
+import { createPlayerBullets, moveBullets, nextFireCooldown } from "@/game/bulletController";
 import { GameManager } from "@/game/gameManager";
 import { createBoss, updateBoss } from "@/game/bossController";
+import { getNextLevel } from "@/game/progression";
 
 const W = 720;
 const H = 900;
@@ -108,7 +109,7 @@ export default function Game() {
 
     const fire = () => {
       g.bullets.push(...createPlayerBullets(g.px, g.py, mouse.x, mouse.y, g.weapon, 13));
-      g.fireCd = Math.max(5, 12 - g.weapon);
+      g.fireCd = nextFireCooldown(g.weapon);
       audioRef.current?.shoot();
     };
 
@@ -191,8 +192,9 @@ export default function Game() {
       if (g.state === "gameover" || g.state === "victory") { saveFinishedGame(); return; }
       if (g.state === "levelclear") {
         if (--g.timer <= 0) {
-          g.level++;
-          if (g.level > 50) { g.state = "victory"; return; }
+          const nextLevel = getNextLevel(g.level);
+          if (nextLevel === null) { g.state = "victory"; return; }
+          g.level = nextLevel;
           g.state = "playing"; spawnLevel();
         }
         return;
