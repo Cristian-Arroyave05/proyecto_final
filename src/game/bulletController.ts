@@ -11,6 +11,10 @@ export function createPlayerBullets(x: number, y: number, targetX: number, targe
   }));
 }
 
+export function nextFireCooldown(weapon: number): number {
+  return Math.max(5, 12 - weapon);
+}
+
 export function moveBullets(bullets: Bullet[], width: number, height: number): Bullet[] {
   return bullets.filter((bullet) => {
     bullet.x += bullet.vx;
