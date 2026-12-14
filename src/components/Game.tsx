@@ -250,7 +250,7 @@ export default function Game() {
         if (--enemy.fireCd <= 0) {
           const angle = Math.atan2(g.py - enemy.y, g.px - enemy.x);
           const speed = 2.8 + level * 0.055 + (enemy.kind === 1 ? 0.7 : 0);
-          g.eBullets.push({ x: enemy.x, y: enemy.y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, dmg: 1 });
+          g.eBullets.push({ x: enemy.x, y: enemy.y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, dmg: enemy.damage });
           enemy.fireCd = Math.max(42, 300 - level * 4) + Math.random() * 140;
         }
         if (circlesIntersect(enemy.x, enemy.y, enemy.r, g.px, g.py, 14)) { enemy.hp = 0; hitPlayer(); }
