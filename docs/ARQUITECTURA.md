@@ -6,10 +6,11 @@ Separar reglas de dominio, creación de entidades, colisiones, proyectiles, audi
 ## Componentes
 - **Game.tsx:** coordina Canvas, entradas, HUD, audio y transiciones de pantalla.
 - **GameManager:** inicializa el estado, reinicia partidas y administra pausa/reanudación.
+- **bossController.ts:** crea jefes, actualiza su movimiento y genera patrones de ataque por fases.
 - **types.ts:** contratos compartidos para el estado, enemigos, proyectiles, drops, estadísticas y preferencias.
 - **progression.ts:** fórmulas puras de vida de enemigos y jefes.
 - **enemyFactory.ts:** genera enemigos y define vida, velocidad, daño y puntuación por arquetipo.
-- **bulletController.ts:** construye patrones de disparo y actualiza la posición de proyectiles.
+- **bulletController.ts:** construye patrones de disparo configurables y actualiza la posición de proyectiles.
 - **collisionController.ts:** centraliza intersecciones circulares y validación del punto débil del jefe.
 - **audio.ts:** sintetiza música y efectos, con controles independientes.
 - **storage.ts:** lee y escribe historial de partidas y configuración mediante localStorage.
@@ -19,6 +20,7 @@ Separar reglas de dominio, creación de entidades, colisiones, proyectiles, audi
 flowchart TD
   UI[Game.tsx: Canvas + HUD + entradas] --> GM[GameManager]
   UI --> EF[EnemyFactory]
+  UI --> BO[BossController]
   UI --> BC[BulletController]
   UI --> CC[CollisionController]
   UI --> PR[Progression]
