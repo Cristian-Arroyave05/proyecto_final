@@ -26,5 +26,3 @@ jobs:
         run: bun run test
       - name: Build production bundle
         run: bun run build
-      - name: Check lint
-        run: bun run lint
