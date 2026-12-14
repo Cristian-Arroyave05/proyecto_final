@@ -13,23 +13,17 @@ const H = 900;
 const STORAGE_LABEL = "GALACTIC ACE";
 
 type Panel = "menu" | "instructions" | "settings" | "records";
-type Runtime = {
-  state: GameStatus; level: number; score: number; lives: number; bombs: number; weapon: number;
-  px: number; py: number; fireCd: number; inv: number; bombFlash: number; timer: number;
-  bullets: Bullet[]; eBullets: Bullet[]; enemies: Enemy[]; drops: Drop[]; parts: Particle[];
-  kills: number; startedAt: number; elapsed: number; finishSaved: boolean;
-};
-
 const initialHud: HudState = { level: 1, score: 0, lives: 3, bombs: 3, weapon: 1, state: "menu", bossHp: 0, bossMax: 0, kills: 0 };
 const buttonClass = "rounded-lg border border-cyan-300/30 bg-cyan-400/10 px-4 py-2 text-sm font-bold text-cyan-100 transition hover:bg-cyan-300/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300";
 
 export default function Game() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const runtimeRef = useRef<Runtime | null>(null);
+  const runtimeRef = useRef<GameState | null>(null);
   const keysRef = useRef(new Set<string>());
   const mouseRef = useRef({ x: W / 2, y: H / 2, down: false });
   const audioRef = useRef<GameAudio | null>(null);
-  const startRef = useRef<() => void>(() => {});\n  const spawnLevelRef = useRef<() => void>(() => {});
+  const startRef = useRef<() => void>(() => {});
+  const spawnLevelRef = useRef<() => void>(() => {});
   const [hud, setHud] = useState<HudState>(initialHud);
   const [panel, setPanel] = useState<Panel>("menu");
   const [records, setRecords] = useState<GameRecord[]>([]);
@@ -77,12 +71,7 @@ export default function Game() {
     const keys = keysRef.current;
     const mouse = mouseRef.current;
     const stars = Array.from({ length: 150 }, () => ({ x: Math.random() * W, y: Math.random() * H, size: Math.random() * 2 + 0.4, speed: Math.random() * 1.5 + 0.5 }));
-    const g: Runtime = {
-      state: "menu", level: 1, score: 0, lives: 3, bombs: 3, weapon: 1,
-      px: W / 2, py: H - 90, fireCd: 0, inv: 0, bombFlash: 0, timer: 0,
-      bullets: [], eBullets: [], enemies: [], drops: [], parts: [],
-      kills: 0, startedAt: 0, elapsed: 0, finishSaved: false,
-    };
+    const g: GameState = GameManager.createState();
     runtimeRef.current = g;
 
     const spawnLevel = () => {
@@ -550,4 +539,5 @@ export default function Game() {
       </div>
     </main>
   );
-}\n    spawnLevelRef.current = spawnLevel;
+}
+    spawnLevelRef.current = spawnLevel;
