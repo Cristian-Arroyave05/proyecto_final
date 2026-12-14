@@ -21,8 +21,7 @@ export class GameAudio {
     return this.context;
   }
 
-  play(frequency: number, duration = 0.08, type: OscillatorType = "sine", volume = 0.035) {
-    if (!this.enabled) return;
+  private tone(frequency: number, duration: number, type: OscillatorType, volume: number) {
     const ctx = this.getContext();
     if (!ctx) return;
     const oscillator = ctx.createOscillator();
@@ -37,6 +36,10 @@ export class GameAudio {
     oscillator.stop(ctx.currentTime + duration);
   }
 
+  play(frequency: number, duration = 0.08, type: OscillatorType = "sine", volume = 0.035) {
+    if (this.enabled) this.tone(frequency, duration, type, volume);
+  }
+
   shoot() { this.play(620, 0.045, "square", 0.018); }
   hit() { this.play(115, 0.16, "sawtooth", 0.045); }
   explosion() { this.play(75, 0.24, "triangle", 0.055); }
@@ -47,8 +50,7 @@ export class GameAudio {
     if (!this.musicEnabled || this.musicTimer !== null || typeof window === "undefined") return;
     const melody = [220, 277, 330, 277, 196, 247, 294, 247];
     this.musicTimer = window.setInterval(() => {
-      if (!this.musicEnabled) return;
-      this.play(melody[this.note++ % melody.length], 0.22, "triangle", 0.012);
+      if (this.musicEnabled) this.tone(melody[this.note++ % melody.length], 0.22, "triangle", 0.012);
     }, 280);
   }
 
