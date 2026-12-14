@@ -4,7 +4,7 @@
 Separar reglas de dominio, creación de entidades, colisiones, proyectiles, audio y persistencia para reducir responsabilidades dentro de la interfaz.
 
 ## Componentes
-- **Game.tsx:** coordina el ciclo de juego, Canvas, entradas, HUD y transiciones de pantalla.
+- **Game.tsx:** coordina Canvas, entradas, HUD, audio y transiciones de pantalla.\n- **GameManager:** inicializa el estado, reinicia partidas y administra pausa/reanudación.
 - **types.ts:** contratos compartidos para el estado, enemigos, proyectiles, drops, estadísticas y preferencias.
 - **progression.ts:** fórmulas puras de vida de enemigos y jefes.
 - **enemyFactory.ts:** genera enemigos y define sus atributos iniciales.
@@ -16,7 +16,7 @@ Separar reglas de dominio, creación de entidades, colisiones, proyectiles, audi
 ## Flujo
 ```mermaid
 flowchart TD
-  UI[Game.tsx: Canvas + HUD + entradas] --> EF[EnemyFactory]
+  UI[Game.tsx: Canvas + HUD + entradas] --> GM[GameManager]\n  UI --> EF[EnemyFactory]
   UI --> BC[BulletController]
   UI --> CC[CollisionController]
   UI --> PR[Progression]
