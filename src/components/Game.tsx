@@ -2,11 +2,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { GameAudio } from "@/game/audio";
 import { readRecords, readSettings, saveRecord, saveSettings } from "@/game/storage";
 import type { Bullet, Drop, Enemy, GameRecord, GameSettings, GameState, HudState, Particle } from "@/game/types";
-import { bossHp } from "@/game/progression";
 import { createEnemy } from "@/game/enemyFactory";
 import { circlesIntersect, isBossWeakSpot } from "@/game/collisionController";
 import { createPlayerBullets, moveBullets } from "@/game/bulletController";
 import { GameManager } from "@/game/gameManager";
+import { createBoss, updateBoss } from "@/game/bossController";
 
 const W = 720;
 const H = 900;
@@ -78,8 +78,7 @@ export default function Game() {
       g.enemies = []; g.eBullets = []; g.bullets = [];
       const level = g.level;
       if (level % 10 === 0) {
-        const hp = bossHp(level);
-        g.enemies.push({ x: W / 2, y: -100, hx: W / 2, hy: 165, hp, maxHp: hp, kind: level / 10, diving: false, t: 0, boss: true, r: 76, fireCd: 55, speed: 1, damage: 1, scoreValue: 5000 * (level / 10) });
+        g.enemies.push(createBoss(level, W / 2, -100));
         const count = Math.min(4 + level / 10, 9);
         for (let i = 0; i < count; i++) {
           const x = 65 + i * ((W - 130) / Math.max(1, count - 1));
@@ -107,7 +106,7 @@ export default function Game() {
     };
 
     const fire = () => {
-      g.bullets.push(...createPlayerBullets(g.px, g.py, mouse.x, mouse.y, g.weapon));
+      g.bullets.push(...createPlayerBullets(g.px, g.py, mouse.x, mouse.y, g.weapon, 13));
       g.fireCd = Math.max(5, 12 - g.weapon);
       audioRef.current?.shoot();
     };
@@ -219,21 +218,7 @@ export default function Game() {
       for (const enemy of g.enemies) {
         enemy.t++;
         if (enemy.boss) {
-          enemy.x += (enemy.hx + Math.sin(enemy.t / 58) * 220 - enemy.x) * 0.03;
-          enemy.y += (enemy.hy - enemy.y) * 0.03;
-          if (--enemy.fireCd <= 0) {
-            const phase = enemy.hp / enemy.maxHp < 0.5 ? 2 : 1;
-            const count = 12 + enemy.kind * 2 + phase * 4;
-            const offset = enemy.t / 20;
-            for (let i = 0; i < count; i++) {
-              const angle = offset + (i / count) * Math.PI * 2;
-              const speed = 2.5 + enemy.kind * 0.25;
-              g.eBullets.push({ x: enemy.x, y: enemy.y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, dmg: 1 });
-            }
-            const angle = Math.atan2(g.py - enemy.y, g.px - enemy.x);
-            for (let k = -1; k <= 1; k++) g.eBullets.push({ x: enemy.x, y: enemy.y + 40, vx: Math.cos(angle + k * 0.16) * 5, vy: Math.sin(angle + k * 0.16) * 5, dmg: 1 });
-            enemy.fireCd = Math.max(24, 72 - enemy.kind * 7 - phase * 11);
-          }
+          g.eBullets.push(...updateBoss(enemy, g.px, g.py));
           continue;
         }
         if (!enemy.diving) {
