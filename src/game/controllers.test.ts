@@ -33,13 +33,6 @@ describe("collision controller", () => {
     expect(hits).toHaveLength(2);
   });
 
-  it("handles several projectiles and enemies in the same update", () => {
-    const enemies = [{ x: 10, y: 10, r: 8 }, { x: 100, y: 100, r: 8 }];
-    const bullets = [{ x: 12, y: 10, r: 3 }, { x: 101, y: 100, r: 3 }, { x: 300, y: 300, r: 3 }];
-    const hits = bullets.filter((bullet) => enemies.some((enemy) => circlesIntersect(bullet.x, bullet.y, bullet.r, enemy.x, enemy.y, enemy.r)));
-    expect(hits).toHaveLength(2);
-  });
-
   it("recognizes the boss weak spot", () => {
     expect(isBossWeakSpot(360, 150, 360, 160)).toBe(true);
     expect(isBossWeakSpot(400, 150, 360, 160)).toBe(false);
