@@ -508,7 +508,7 @@ export default function Game() {
                 <>
                   <p className="mb-2 text-xs font-bold tracking-[.3em] text-cyan-300">{hud.state === "victory" ? "MISIÓN CUMPLIDA" : "SEÑAL PERDIDA"}</p>
                   <h2 className={`mb-3 text-3xl font-black ${hud.state === "victory" ? "text-yellow-200" : "text-rose-300"}`}>{hud.state === "victory" ? "¡VICTORIA!" : "GAME OVER"}</h2>
-                  <p className="mb-5 text-sm text-slate-300">Puntuación: <b className="text-cyan-200">{hud.score.toLocaleString("es-CO")}</b> · Nivel {hud.level} · Bajas {hud.kills}</p>
+                  <p className="mb-5 text-sm text-slate-300">Puntuación: <b className="text-cyan-200">{hud.score.toLocaleString("es-CO")}</b> · Récord {bestScore.toLocaleString("es-CO")} · Nivel {hud.level} · Bajas {hud.kills}</p>
                   <button className={buttonClass + " w-full bg-cyan-400/20"} onClick={() => startRef.current()}>JUGAR DE NUEVO</button>
                   <button className={buttonClass + " mt-2 w-full"} onClick={() => { setPanel("menu"); setHud((v) => ({ ...v, state: "menu" })); const g = runtimeRef.current; if (g) g.state = "menu"; }}>MENÚ PRINCIPAL</button>
                 </>
