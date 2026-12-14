@@ -5,3 +5,7 @@ export function enemyHp(level: number): number {
 export function bossHp(level: number): number {
   return 600 + (level / 10 - 1) * 300;
 }
+
+export function getNextLevel(currentLevel: number): number | null {
+  return currentLevel >= 50 ? null : currentLevel + 1;
+}
