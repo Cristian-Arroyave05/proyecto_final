@@ -2,7 +2,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { GameAudio } from "@/game/audio";
 import { readRecords, readSettings, saveRecord, saveSettings } from "@/game/storage";
 import type { Bullet, Drop, Enemy, GameRecord, GameSettings, GameStatus, HudState, Particle } from "@/game/types";
-import { bossHp, enemyHp } from "@/game/progression";
+import { bossHp } from "@/game/progression";
+import { createEnemy } from "@/game/enemyFactory";
+import { circlesIntersect, isBossWeakSpot } from "@/game/collisionController";
+import { createPlayerBullets, moveBullets } from "@/game/bulletController";
 
 const W = 720;
 const H = 900;
@@ -85,16 +88,6 @@ export default function Game() {
     };
     runtimeRef.current = g;
 
-    const makeEnemy = (hx: number, hy: number, level: number, row = 0): Enemy => {
-      const kind = (row + Math.floor(Math.random() * 3)) % 3;
-      const hp = enemyHp(level) + (kind === 2 ? 2 : kind === 1 ? 0 : 1) + (level > 20 && row === 0 ? 1 : 0);
-      return {
-        x: hx, y: -40 - Math.random() * 220, hx, hy, hp, maxHp: hp,
-        kind, diving: false, t: Math.random() * 100, boss: false, r: kind === 2 ? 19 : 15,
-        fireCd: 90 + Math.random() * 190,
-      };
-    };
-
     const spawnLevel = () => {
       g.enemies = []; g.eBullets = []; g.bullets = [];
       const level = g.level;
@@ -104,7 +97,7 @@ export default function Game() {
         const count = Math.min(4 + level / 10, 9);
         for (let i = 0; i < count; i++) {
           const x = 65 + i * ((W - 130) / Math.max(1, count - 1));
-          g.enemies.push(makeEnemy(x, 300 + (i % 2) * 34, level, i));
+          g.enemies.push(createEnemy(x, 300 + (i % 2) * 34, level, i));
         }
         audioRef.current?.boss();
         return;
@@ -114,7 +107,7 @@ export default function Game() {
       for (let row = 0; row < rows; row++) {
         for (let col = 0; col < cols; col++) {
           const x = W / 2 + (col - (cols - 1) / 2) * 56;
-          g.enemies.push(makeEnemy(x, 90 + row * 46, level, row));
+          g.enemies.push(createEnemy(x, 90 + row * 46, level, row));
         }
       }
     };
@@ -128,12 +121,7 @@ export default function Game() {
     };
 
     const fire = () => {
-      const dx = mouse.x - g.px, dy = mouse.y - g.py;
-      const angle = dy < -10 ? Math.atan2(dy, dx) : -Math.PI / 2;
-      const spreads = g.weapon === 1 ? [0] : g.weapon === 2 ? [-0.07, 0.07] : g.weapon === 3 ? [-0.15, 0, 0.15] : g.weapon === 4 ? [-0.25, -0.08, 0.08, 0.25] : [-0.35, -0.18, 0, 0.18, 0.35];
-      for (const spread of spreads) {
-        g.bullets.push({ x: g.px, y: g.py - 20, vx: Math.cos(angle + spread) * 13, vy: Math.sin(angle + spread) * 13, dmg: g.weapon >= 5 ? 2 : 1 });
-      }
+      g.bullets.push(...createPlayerBullets(g.px, g.py, mouse.x, mouse.y, g.weapon));
       g.fireCd = Math.max(5, 12 - g.weapon);
       audioRef.current?.shoot();
     };
@@ -237,7 +225,7 @@ export default function Game() {
       if (g.fireCd > 0) g.fireCd--;
       if (mouse.down && g.fireCd <= 0) fire();
 
-      g.bullets = g.bullets.filter((b) => { b.x += b.vx; b.y += b.vy; return b.y > -24 && b.x > -24 && b.x < W + 24; });
+      g.bullets = moveBullets(g.bullets, W, H);
       g.eBullets = g.eBullets.filter((b) => { b.x += b.vx; b.y += b.vy; return b.y < H + 24 && b.y > -24 && b.x > -24 && b.x < W + 24; });
 
       const diveChance = 0.0008 + level * 0.00028;
@@ -279,13 +267,13 @@ export default function Game() {
           g.eBullets.push({ x: enemy.x, y: enemy.y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, dmg: 1 });
           enemy.fireCd = Math.max(42, 300 - level * 4) + Math.random() * 140;
         }
-        if (Math.hypot(enemy.x - g.px, enemy.y - g.py) < enemy.r + 14) { enemy.hp = 0; hitPlayer(); }
+        if (circlesIntersect(enemy.x, enemy.y, enemy.r, g.px, g.py, 14)) { enemy.hp = 0; hitPlayer(); }
       }
 
       for (const bullet of g.bullets) {
         for (const enemy of g.enemies) {
-          if (enemy.hp > 0 && Math.hypot(bullet.x - enemy.x, bullet.y - enemy.y) < enemy.r) {
-            const weakSpot = enemy.boss && Math.abs(bullet.x - enemy.x) < 18 && bullet.y > enemy.y - 23 && bullet.y < enemy.y + 8;
+          if (enemy.hp > 0 && circlesIntersect(bullet.x, bullet.y, 4, enemy.x, enemy.y, enemy.r)) {
+            const weakSpot = enemy.boss && isBossWeakSpot(bullet.x, bullet.y, enemy.x, enemy.y);
             enemy.hp -= bullet.dmg * (weakSpot ? 2 : 1);
             bullet.y = -999;
             if (enemy.boss) burst(bullet.x, bullet.y + 999, 2, "#ff5ef0");
@@ -317,11 +305,11 @@ export default function Game() {
       g.enemies = survivors;
 
       for (const bullet of g.eBullets) {
-        if (Math.hypot(bullet.x - g.px, bullet.y - g.py) < 15) { bullet.y = H + 999; hitPlayer(); }
+        if (circlesIntersect(bullet.x, bullet.y, 4, g.px, g.py, 11)) { bullet.y = H + 999; hitPlayer(); }
       }
       g.drops = g.drops.filter((drop) => {
         drop.y += 2.1;
-        if (Math.hypot(drop.x - g.px, drop.y - g.py) < 29) {
+        if (circlesIntersect(drop.x, drop.y, 12, g.px, g.py, 17)) {
           if (drop.type === "weapon") g.weapon = Math.min(5, g.weapon + 1);
           else if (drop.type === "bomb") g.bombs = Math.min(9, g.bombs + 1);
           else g.lives = Math.min(6, g.lives + 1);
